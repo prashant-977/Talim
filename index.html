@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI in Marketing — Quiz & Homework</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0F1117;
+    --surface:#1A1D27;
+    --surface-2:#222637;
+    --line:#33384B;
+    --text:#F3F4F8;
+    --text-dim:#9CA3B5;
+    --accent:#8B5CF6;
+
+    --a-color:#FF5C5C; /* triangle - red */
+    --b-color:#3A8DFF; /* diamond - blue */
+    --c-color:#FFC83D; /* circle - yellow */
+    --d-color:#1ED9A6; /* square - green */
+
+    --correct:#1ED9A6;
+    --wrong:#FF5C5C;
+    --radius:16px;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(139,92,246,0.25), transparent 60%),
+      radial-gradient(700px 500px at -10% 110%, rgba(30,217,166,0.12), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter', system-ui, sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .wrap{
+    max-width:880px;
+    margin:0 auto;
+    padding:32px 20px 80px;
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    text-align:center;
+    margin-bottom:28px;
+  }
+  .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-family:'Space Grotesk', sans-serif;
+    font-size:13px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--accent);
+    background:rgba(139,92,246,0.12);
+    border:1px solid rgba(139,92,246,0.35);
+    border-radius:999px;
+    padding:6px 16px;
+    margin-bottom:14px;
+  }
+  .eyebrow .dot{
+    width:7px; height:7px; border-radius:50%;
+    background:var(--accent);
+    box-shadow:0 0 0 4px rgba(139,92,246,0.18);
+  }
+  h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:clamp(28px, 5vw, 42px);
+    line-height:1.15;
+    margin:0 0 10px;
+    letter-spacing:-0.01em;
+  }
+  h1 span{ color:var(--accent); }
+  header p.sub{
+    color:var(--text-dim);
+    font-size:15px;
+    max-width:520px;
+    margin:0 auto;
+  }
+
+  /* ---------- Tabs ---------- */
+  .tabs{
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    margin:28px 0 24px;
+    border-bottom:1px solid var(--line);
+  }
+  .tab-btn{
+    font-family:'Space Grotesk', sans-serif;
+    background:none;
+    border:none;
+    color:var(--text-dim);
+    font-size:15px;
+    font-weight:700;
+    padding:12px 18px;
+    cursor:pointer;
+    position:relative;
+    transition:color .15s ease;
+  }
+  .tab-btn.active{ color:var(--text); }
+  .tab-btn.active::after{
+    content:'';
+    position:absolute;
+    left:14px; right:14px; bottom:-1px;
+    height:3px;
+    background:var(--accent);
+    border-radius:3px 3px 0 0;
+  }
+  .tab-btn:focus-visible, button:focus-visible, textarea:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:2px;
+  }
+
+  .panel{ display:none; }
+  .panel.active{ display:block; }
+
+  /* ---------- Quiz ---------- */
+  .progress-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:18px;
+    gap:16px;
+  }
+  .progress-track{
+    flex:1;
+    height:8px;
+    background:var(--surface-2);
+    border-radius:99px;
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg, var(--accent), var(--correct));
+    border-radius:99px;
+    transition:width .35s ease;
+  }
+  .score-pill{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:14px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:6px 14px;
+    white-space:nowrap;
+  }
+  .score-pill b{ color:var(--correct); }
+
+  .quiz-card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:28px;
+  }
+  .q-meta{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    margin-bottom:8px;
+  }
+  .q-num{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:13px;
+    font-weight:700;
+    color:var(--accent);
+    letter-spacing:.08em;
+  }
+  .q-of{
+    font-size:13px;
+    color:var(--text-dim);
+  }
+  .q-text{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:clamp(19px,3vw,24px);
+    font-weight:700;
+    line-height:1.35;
+    margin:6px 0 24px;
+  }
+
+  .answers{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+  }
+  @media (max-width:560px){
+    .answers{ grid-template-columns:1fr; }
+  }
+
+  .answer-btn{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    text-align:left;
+    border:none;
+    border-radius:12px;
+    padding:16px 18px;
+    font-family:'Inter', sans-serif;
+    font-size:15px;
+    font-weight:600;
+    color:#10121A;
+    cursor:pointer;
+    transition:transform .12s ease, filter .12s ease, opacity .2s ease;
+    line-height:1.35;
+  }
+  .answer-btn:hover{ transform:translateY(-2px); filter:brightness(1.06); }
+  .answer-btn:active{ transform:translateY(0); }
+
+  .answer-btn[data-key="a"]{ background:var(--a-color); }
+  .answer-btn[data-key="b"]{ background:var(--b-color); }
+  .answer-btn[data-key="c"]{ background:var(--c-color); }
+  .answer-btn[data-key="d"]{ background:var(--d-color); }
+
+  .shape{
+    flex:0 0 22px;
+    width:22px; height:22px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .shape svg{ width:18px; height:18px; }
+
+  .answer-btn.correct{
+    outline:3px solid #fff;
+    box-shadow:0 0 0 4px var(--correct);
+  }
+  .answer-btn.wrong{
+    opacity:.45;
+    outline:3px solid var(--wrong);
+  }
+  .answer-btn.disabled{ cursor:default; pointer-events:none; }
+  .answer-btn.dim{ opacity:.45; }
+
+  .feedback{
+    margin-top:18px;
+    min-height:28px;
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:15px;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:6px;
+  }
+  .feedback.correct{ color:var(--correct); }
+  .feedback.wrong{ color:var(--wrong); }
+  .feedback-explain{
+    font-family:'Inter', sans-serif;
+    font-weight:400;
+    font-size:13px;
+    color:var(--text-dim);
+    line-height:1.5;
+  }
+
+  .actions-row{
+    margin-top:22px;
+    display:flex;
+    justify-content:flex-end;
+  }
+  .btn-primary{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:14px;
+    color:#10121A;
+    background:var(--correct);
+    border:none;
+    border-radius:10px;
+    padding:11px 22px;
+    cursor:pointer;
+    transition:filter .12s ease, transform .12s ease;
+  }
+  .btn-primary:hover{ filter:brightness(1.08); transform:translateY(-1px); }
+  .btn-primary:disabled{ opacity:.35; cursor:not-allowed; }
+
+  .btn-ghost{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:14px;
+    color:var(--text);
+    background:var(--surface-2);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:11px 22px;
+    cursor:pointer;
+    transition:border-color .12s ease;
+  }
+  .btn-ghost:hover{ border-color:var(--accent); }
+
+  /* Results screen */
+  .results{
+    text-align:center;
+    padding:20px 8px;
+  }
+  .results .big-score{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:56px;
+    font-weight:700;
+    color:var(--accent);
+    line-height:1;
+    margin:6px 0 4px;
+  }
+  .results p{ color:var(--text-dim); margin:4px 0 22px; }
+
+  /* ---------- Homework ---------- */
+  .hw-item{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:22px;
+    margin-bottom:16px;
+  }
+  .hw-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:6px;
+    flex-wrap:wrap;
+  }
+  .hw-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:17px;
+  }
+  .hw-num{ color:var(--accent); }
+  .hw-max{
+    font-size:12px;
+    color:var(--text-dim);
+    background:var(--surface-2);
+    border-radius:999px;
+    padding:3px 10px;
+    white-space:nowrap;
+  }
+  .hw-desc{
+    color:var(--text-dim);
+    font-size:14px;
+    line-height:1.6;
+    margin:6px 0 14px;
+  }
+  .hw-desc a{ color:var(--accent); }
+  textarea{
+    width:100%;
+    min-height:110px;
+    resize:vertical;
+    background:var(--surface-2);
+    border:1px solid var(--line);
+    border-radius:10px;
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    font-size:14px;
+    line-height:1.6;
+    padding:12px 14px;
+  }
+  .pdf-note{
+    margin-top:10px;
+    font-size:13px;
+    color:var(--c-color);
+    background:rgba(255,200,61,0.08);
+    border:1px solid rgba(255,200,61,0.25);
+    border-radius:8px;
+    padding:10px 12px;
+  }
+  .hw-footer{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    justify-content:flex-end;
+    margin-top:20px;
+  }
+  .save-note{
+    font-size:13px;
+    color:var(--text-dim);
+    text-align:center;
+    margin-top:14px;
+  }
+  .save-note b{ color:var(--correct); }
+
+  footer{
+    text-align:center;
+    margin-top:48px;
+    color:var(--text-dim);
+    font-size:12px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="eyebrow"><span class="dot"></span>AI Tools in Marketing</span>
+    <h1>ChatGPT & DALL-E <span>in Marketing</span></h1>
+    <p class="sub">Test what you've learned, then work through the homework exercises below. Your homework answers are saved automatically in this browser.</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="quiz">Quiz</button>
+    <button class="tab-btn" data-tab="homework">Homework</button>
+  </div>
+
+  <!-- ================= QUIZ PANEL ================= -->
+  <section class="panel active" id="panel-quiz">
+
+    <div id="quiz-live">
+      <div class="progress-row">
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="score-pill">Score: <b id="score-display">0</b> / <span id="score-total">4</span></div>
+      </div>
+
+      <div class="quiz-card">
+        <div class="q-meta">
+          <span class="q-num" id="q-tag">6.1</span>
+          <span class="q-of" id="q-of">Question 1 of 4</span>
+        </div>
+        <div class="q-text" id="q-text"></div>
+
+        <div class="answers" id="answers"></div>
+
+        <div class="feedback" id="feedback"></div>
+
+        <div class="actions-row">
+          <button class="btn-primary" id="next-btn" disabled>Next question</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="quiz-results" class="quiz-card results" style="display:none;">
+      <div class="q-num">QUIZ COMPLETE</div>
+      <div class="big-score"><span id="final-score">0</span> / <span id="final-total"></span></div>
+      <p id="final-message"></p>
+      <button class="btn-ghost" id="restart-btn">Try again</button>
+    </div>
+
+  </section>
+
+  <!-- ================= HOMEWORK PANEL ================= -->
+  <section class="panel" id="panel-homework">
+
+    <div class="hw-item">
+      <div class="hw-head">
+        <div class="hw-title"><span class="hw-num">7.1</span> · Creating marketing material with ChatGPT</div>
+        <div class="hw-max">Max score: 1</div>
+      </div>
+      <div class="hw-desc">
+        Use ChatGPT to produce marketing material as done in section 1 of this chapter. Alternatively, choose the type of material you want. Return as text in the reply section.
+      </div>
+      <textarea data-id="hw71" placeholder="Paste or write your answer here..."></textarea>
+    </div>
+
+    <div class="hw-item">
+      <div class="hw-head">
+        <div class="hw-title"><span class="hw-num">7.2</span> · Marketing survey with ChatGPT</div>
+        <div class="hw-max">Max score: 1</div>
+      </div>
+      <div class="hw-desc">
+        Use ChatGPT to create a marketing survey on a topic of your choice. Return as text to the answer section.
+      </div>
+      <textarea data-id="hw72" placeholder="Paste or write your answer here..."></textarea>
+    </div>
+
+    <div class="hw-item">
+      <div class="hw-head">
+        <div class="hw-title"><span class="hw-num">7.3</span> · ChatGPT and recommendations</div>
+        <div class="hw-max">Max score: 1</div>
+      </div>
+      <div class="hw-desc">
+        Ask ChatGPT for tool recommendations on a topic you are already familiar with. Evaluate the list — is the information relevant and up to date? Return as text to the answer section. You can also activate ChatGPT's Search tool, or ask ChatGPT to look up information on the internet.
+      </div>
+      <textarea data-id="hw73" placeholder="Paste or write your answer here..."></textarea>
+    </div>
+
+    <div class="hw-item">
+      <div class="hw-head">
+        <div class="hw-title"><span class="hw-num">7.4</span> · ChatGPT and ideation</div>
+        <div class="hw-max">Max score: 1</div>
+      </div>
+      <div class="hw-desc">
+        Ask ChatGPT to come up with an idea for a new product or service on a topic you know yourself. Give ChatGPT enough relevant background information, then evaluate the result. Return as text to the answer section.
+      </div>
+      <textarea data-id="hw74" placeholder="Paste or write your answer here..."></textarea>
+    </div>
+
+    <div class="hw-item">
+      <div class="hw-head">
+        <div class="hw-title"><span class="hw-num">7.5</span> · ChatGPT and DALL-E in cooperation</div>
+        <div class="hw-max">Max score: 1</div>
+      </div>
+      <div class="hw-desc">
+        Think about how you would combine the best aspects of ChatGPT and DALL-E to improve your work in marketing. Describe one concrete situation where AI partners are useful, and implement it. If you run out of free image credits, use image placeholders and just write out your prompts.
+      </div>
+      <div class="pdf-note">📄 This exercise must be submitted as a <b>PDF file</b> — use this box to draft your notes, then export the final version as a PDF.</div>
+      <textarea data-id="hw75" placeholder="Draft your notes / prompts here before exporting to PDF..."></textarea>
+    </div>
+
+    <div class="hw-item">
+      <div class="hw-head">
+        <div class="hw-title"><span class="hw-num">7.6</span> · Analysis</div>
+        <div class="hw-max">Max score: 1</div>
+      </div>
+      <div class="hw-desc">
+        Use ChatGPT to analyze a written article, using either the free or paid version as shown in the material's examples. Consider how useful this feature could be in your own work and return your thoughts as text to the answer section.
+      </div>
+      <textarea data-id="hw76" placeholder="Paste or write your answer here..."></textarea>
+    </div>
+
+    <div class="hw-footer">
+      <button class="btn-ghost" id="hw-clear">Clear all answers</button>
+      <button class="btn-primary" id="hw-export">Download answers (.txt)</button>
+    </div>
+    <div class="save-note">Answers are saved automatically to <b>this browser</b> as you type.</div>
+
+  </section>
+
+  <footer>AI in Marketing — Quiz &amp; Homework</footer>
+</div>
+
+<script>
+  /* ---------------- Tabs ---------------- */
+  document.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  /* ---------------- Quiz data ---------------- */
+  const shapes = {
+    a: '<svg viewBox="0 0 24 24" fill="#10121A"><polygon points="12,3 21,20 3,20"/></svg>',
+    b: '<svg viewBox="0 0 24 24" fill="#10121A"><polygon points="12,2 22,12 12,22 2,12"/></svg>',
+    c: '<svg viewBox="0 0 24 24" fill="#10121A"><circle cx="12" cy="12" r="9"/></svg>',
+    d: '<svg viewBox="0 0 24 24" fill="#10121A"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>'
+  };
+
+  const questions = [
+    {
+      tag: "Q1",
+      text: "When ChatGPT generates a digital ad headline, what is it fundamentally doing at a technical level?",
+      options: [
+        "Searching a live database of successful marketing campaigns to find the best match.",
+        "Copying and pasting phrases from indexed websites and changing a few keywords.",
+        "Predictively building the text one token (word fragment) at a time based on statistical probabilities.",
+        "Running an internal logic loop to verify if the statement is factually accurate."
+      ],
+      correct: 2,
+      explanation: "ChatGPT relies on next-token prediction, building text organically rather than pulling from a literal database or live web search."
+    },
+    {
+      tag: "Q2",
+      text: "A marketing team wants to use ChatGPT to brainstorm highly unconventional, \"out-of-the-box\" slogans for a rebranding campaign. Which adjustment is most appropriate?",
+      options: [
+        "Lower the model's \"temperature\" to 0.0 so it only picks the single highest-ranked, most predictable words.",
+        "Raise the model's \"temperature\" to allow it to pull randomly from nearby concepts in its embedding space.",
+        "Use shorter prompts because the transformer architecture cannot look back at long-range context.",
+        "Avoid using tokens, as they restrict the model's ability to invent compound words."
+      ],
+      correct: 1,
+      explanation: "Higher randomness/temperature pushes the model to explore broader areas of its semantic embedding space, yielding more varied and creative angles."
+    },
+    {
+      tag: "Q3",
+      text: "Why must a copywriter rigorously fact-check an unfiltered product description generated by ChatGPT before publishing it?",
+      options: [
+        "The model is a pure feed-forward network that prioritizes structural fluidness (\"sounding right\") over factual or mathematical truth.",
+        "The model automatically inserts copyrighted text from competitors.",
+        "The transformer architecture is computationally too deep to handle simple grammar.",
+        "ChatGPT only uses a literal text-matching engine, making it prone to plagiarism."
+      ],
+      correct: 0,
+      explanation: "Because it lacks internal logic loops, the model is \"computationally shallow\" regarding truth — it excels at syntax and structure but can easily hallucinate false facts that sound entirely plausible."
+    },
+    {
+      tag: "Q4",
+      text: "What mechanism ensures that ChatGPT behaves like an effective, brand-safe chatbot rather than just wandering off into random, unstructured web text?",
+      options: [
+        "Universal computation built into standard digital circuitry.",
+        "Reinforcement Learning from Human Feedback (RLHF) to tune the model to conversational norms.",
+        "An algorithmic limit that prevents the model from using adjectives.",
+        "A strict pixel-by-pixel comparison engine running in the background."
+      ],
+      correct: 1,
+      explanation: "Human feedback fine-tuning (RLHF) is what shapes the raw, passive language model into an aligned, utility-driven conversational assistant."
+    },
+    {
+      tag: "Q5",
+      text: "To move past generic copy and use ChatGPT for hyper-personalized, data-driven email marketing, what strategy should a marketing operations team employ?",
+      options: [
+        "Rely solely on the model's raw internal training data to guess customer metrics.",
+        "Connect ChatGPT to external computational tools and structured databases via APIs to anchor its language to precise data.",
+        "Keep repeating the exact same prompt multiple times to eliminate the model's natural randomness.",
+        "Force the model to only generate text using linear, one-dimensional word spaces."
+      ],
+      correct: 1,
+      explanation: "To transcend conventional wisdom and generic outputs, marketers must pair the AI's linguistic fluidness with precise, real-world data tools."
+    },
+    {
+      tag: "6.1",
+      text: "How can ChatGPT be utilized in marketing?",
+      options: [
+        "Preparing physical product presentations in retail stores.",
+        "Generating automated financial reports for accounting purposes.",
+        "Creating engaging content for social media and advertising texts.",
+        "Analyzing geographic data in the study of oil and gas deposits."
+      ],
+      correct: 2
+    },
+    {
+      tag: "6.2",
+      text: "How can ChatGPT support marketing training?",
+      options: [
+        "Acting as the main teacher in marketing courses.",
+        "By providing instructions in making physical products.",
+        "By creating examples of analyzing weather forecasts.",
+        "By explaining concepts related to marketing and giving examples."
+      ],
+      correct: 3
+    },
+    {
+      tag: "6.3",
+      text: "How can ChatGPT support ideation in marketing?",
+      options: [
+        "By analyzing economic trends and predicting market development.",
+        "By creating physical prototypes of products.",
+        "By providing creative ideas for advertising campaigns and new product prototypes.",
+        "Acting as a lawyer in the company's legal issues."
+      ],
+      correct: 2
+    },
+    {
+      tag: "6.4",
+      text: "How can DALL-E enrich marketing content?",
+      options: [
+        "By automatically generating financial plans for companies.",
+        "By creating interactive web pages without coding.",
+        "By generating visual presentations based on text alone.",
+        "By choosing suitable price points for new products."
+      ],
+      correct: 2
+    }
+  ];
+
+  const keys = ['a','b','c','d'];
+  let current = 0;
+  let score = 0;
+  let answered = false;
+
+  const qTag = document.getElementById('q-tag');
+  const qOf = document.getElementById('q-of');
+  const qText = document.getElementById('q-text');
+  const answersEl = document.getElementById('answers');
+  const feedbackEl = document.getElementById('feedback');
+  const nextBtn = document.getElementById('next-btn');
+  const progressFill = document.getElementById('progress-fill');
+  const scoreDisplay = document.getElementById('score-display');
+  const scoreTotal = document.getElementById('score-total');
+  const quizLive = document.getElementById('quiz-live');
+  const quizResults = document.getElementById('quiz-results');
+  const finalScore = document.getElementById('final-score');
+  const finalTotal = document.getElementById('final-total');
+  const finalMessage = document.getElementById('final-message');
+  const restartBtn = document.getElementById('restart-btn');
+
+  scoreTotal.textContent = questions.length;
+  finalTotal.textContent = questions.length;
+
+  function renderQuestion(){
+    answered = false;
+    feedbackEl.textContent = '';
+    feedbackEl.className = 'feedback';
+    nextBtn.disabled = true;
+    nextBtn.textContent = (current === questions.length - 1) ? 'See results' : 'Next question';
+
+    const q = questions[current];
+    qTag.textContent = q.tag;
+    qOf.textContent = `Question ${current + 1} of ${questions.length}`;
+    qText.textContent = q.text;
+
+    progressFill.style.width = `${(current / questions.length) * 100}%`;
+
+    answersEl.innerHTML = '';
+    q.options.forEach((opt, i)=>{
+      const btn = document.createElement('button');
+      btn.className = 'answer-btn';
+      btn.dataset.key = keys[i];
+      btn.innerHTML = `<span class="shape">${shapes[keys[i]]}</span><span>${opt}</span>`;
+      btn.addEventListener('click', ()=> selectAnswer(i, btn));
+      answersEl.appendChild(btn);
+    });
+  }
+
+  function selectAnswer(i, btn){
+    if(answered) return;
+    answered = true;
+
+    const q = questions[current];
+    const allBtns = answersEl.querySelectorAll('.answer-btn');
+
+    allBtns.forEach(b=> b.classList.add('disabled'));
+
+    if(i === q.correct){
+      btn.classList.add('correct');
+      feedbackEl.innerHTML = '✔ Correct!' + (q.explanation ? `<span class="feedback-explain">${q.explanation}</span>` : '');
+      feedbackEl.classList.add('correct');
+      score++;
+      scoreDisplay.textContent = score;
+    } else {
+      btn.classList.add('wrong');
+      allBtns[q.correct].classList.add('correct');
+      feedbackEl.innerHTML = '✘ Not quite — see the highlighted answer.' + (q.explanation ? `<span class="feedback-explain">${q.explanation}</span>` : '');
+      feedbackEl.classList.add('wrong');
+    }
+
+    allBtns.forEach((b, idx)=>{
+      if(idx !== i && idx !== q.correct) b.classList.add('dim');
+    });
+
+    nextBtn.disabled = false;
+  }
+
+  nextBtn.addEventListener('click', ()=>{
+    if(current < questions.length - 1){
+      current++;
+      renderQuestion();
+    } else {
+      progressFill.style.width = '100%';
+      showResults();
+    }
+  });
+
+  function showResults(){
+    quizLive.style.display = 'none';
+    quizResults.style.display = 'block';
+    finalScore.textContent = score;
+    let msg = '';
+    if(score === questions.length) msg = 'Perfect score — you know your AI marketing tools!';
+    else if(score >= questions.length / 2) msg = 'Nice work — review the missed questions and try again.';
+    else msg = 'Worth a second pass — review the chapter material and try again.';
+    finalMessage.textContent = msg;
+  }
+
+  restartBtn.addEventListener('click', ()=>{
+    current = 0;
+    score = 0;
+    scoreDisplay.textContent = '0';
+    quizResults.style.display = 'none';
+    quizLive.style.display = 'block';
+    renderQuestion();
+  });
+
+  renderQuestion();
+
+  /* ---------------- Homework: localStorage autosave ---------------- */
+  const STORAGE_KEY = 'ai-marketing-homework-v1';
+  const textareas = document.querySelectorAll('textarea[data-id]');
+
+  function loadHomework(){
+    try{
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      textareas.forEach(t=>{
+        if(saved[t.dataset.id]) t.value = saved[t.dataset.id];
+      });
+    }catch(e){}
+  }
+
+  function saveHomework(){
+    const data = {};
+    textareas.forEach(t=> data[t.dataset.id] = t.value);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  textareas.forEach(t=> t.addEventListener('input', saveHomework));
+  loadHomework();
+
+  document.getElementById('hw-clear').addEventListener('click', ()=>{
+    if(!confirm('Clear all homework answers? This cannot be undone.')) return;
+    textareas.forEach(t=> t.value = '');
+    localStorage.removeItem(STORAGE_KEY);
+  });
+
+  document.getElementById('hw-export').addEventListener('click', ()=>{
+    const labels = {
+      hw71: '7.1 Creating marketing material with ChatGPT',
+      hw72: '7.2 Marketing survey with ChatGPT',
+      hw73: '7.3 ChatGPT and recommendations',
+      hw74: '7.4 ChatGPT and ideation',
+      hw75: '7.5 ChatGPT and DALL-E in cooperation (notes — submit final as PDF)',
+      hw76: '7.6 Analysis'
+    };
+    let out = 'AI in Marketing — Homework Answers\n' + '='.repeat(40) + '\n\n';
+    textareas.forEach(t=>{
+      out += labels[t.dataset.id] + '\n' + '-'.repeat(labels[t.dataset.id].length) + '\n';
+      out += (t.value.trim() || '(no answer yet)') + '\n\n';
+    });
+    const blob = new Blob([out], {type: 'text/plain'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'homework-answers.txt';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+</script>
+</body>
+</html>
